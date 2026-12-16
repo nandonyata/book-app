@@ -9,11 +9,13 @@ import BrowseLibrary from '../components/BrowseLibrary';
 import { currentlyReading, readingStats } from '../data/dummyData';
 import { getBooks } from '@/services/api';
 import type { BookData } from '@/services/types';
+import { useNavigate } from 'react-router-dom';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
   const [books, setBooks] = useState<BookData[]>([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadBooks() {
@@ -73,7 +75,12 @@ const Index = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {books.slice(0, 6).map((book) => (
-                    <BookCard key={book.id} book={book} variant="library" />
+                      <BookCard
+                          key={book.id}
+                          book={book}
+                          variant="library"
+                          onClick={() => navigate(`/books/${book.id}`)}
+                      />
                   ))}
                 </div>
               </div>
@@ -96,7 +103,7 @@ const Index = () => {
             <h2 className="text-xl font-bold text-gray-800">Trending Now</h2>
             <div className="space-y-3">
               {books.slice(3, 8).map((book) => (
-                <BookCard key={book.id} book={book} variant="discover" />
+                <BookCard key={book.id} book={book} variant="discover" onClick={() => navigate(`/books/${book.id}`)} />
               ))}
             </div>
           </div>
@@ -163,7 +170,7 @@ const Index = () => {
               <h3 className="text-lg font-semibold text-gray-800 mb-3">Recommended for You</h3>
               <div className="grid grid-cols-2 gap-3">
                 {books.slice(0, 4).map((book) => (
-                  <BookCard key={book.id} book={book} variant="compact" />
+                  <BookCard key={book.id} book={book} variant="compact" onClick={() => navigate(`/books/${book.id}`)} />
                 ))}
               </div>
             </div>
