@@ -16,11 +16,12 @@ const Index = () => {
   const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
   const [books, setBooks] = useState<BookData[]>([]);
   const navigate = useNavigate();
+  const [searchInput, setSearchInput] = useState<string>("")
 
   useEffect(() => {
     async function loadBooks() {
       try {
-        const response = await getBooks({ search: '', category: '' });
+        const response = await getBooks({ search: searchInput, category: '' });
         setBooks(response.data);
       } catch (error) {
         console.error('Failed to load books:', error);
@@ -28,7 +29,7 @@ const Index = () => {
     }
 
     void loadBooks();
-  }, []);
+  }, [searchInput]);
 
   const renderContent = () => {
     switch (activeTab) {
@@ -98,13 +99,30 @@ const Index = () => {
                 type="text"
                 placeholder="Search books..."
                 className="w-full pl-10 pr-4 py-3 bg-gray-100 rounded-xl border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => setSearchInput(e.target.value) }
               />
             </div>
             <h2 className="text-xl font-bold text-gray-800">Trending Now</h2>
             <div className="space-y-3">
-              {books.slice(3, 8).map((book) => (
+              { searchInput ? books.map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  variant="discover"
+                  onClick={() => navigate(`/books/${book.id}`)}
+                />
+              )) : books.slice(3, 8).map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  variant="discover"
+                  onClick={() => navigate(`/books/${book.id}`)}
+                />
+              ))
+              }
+              {/*{books.slice(3, 8).map((book) => (
                 <BookCard key={book.id} book={book} variant="discover" onClick={() => navigate(`/books/${book.id}`)} />
-              ))}
+              ))}*/}
             </div>
           </div>
         );
