@@ -9,14 +9,30 @@ import BrowseLibrary from '../components/BrowseLibrary';
 import { currentlyReading, readingStats } from '../data/dummyData';
 import { getBooks } from '@/services/api';
 import type { BookData } from '@/services/types';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const Index = () => {
-  const [activeTab, setActiveTab] = useState('home');
-  const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
+  // const [activeTab, setActiveTab] = useState('home');
+  // const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') ?? 'home';
+  const libraryView = searchParams.get('view') ?? 'my-books';
   const [books, setBooks] = useState<BookData[]>([]);
   const navigate = useNavigate();
-  const [searchInput, setSearchInput] = useState<string>("")
+  const [searchInput, setSearchInput] = useState<string>("");
+
+  const setActiveTab = (tab: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', tab);
+    setSearchParams(params);
+  };
+
+  const setLibraryView = (view: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', 'library');
+    params.set('view', view);
+    setSearchParams(params);
+  };
 
   useEffect(() => {
     async function loadBooks() {

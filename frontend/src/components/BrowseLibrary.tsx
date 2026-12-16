@@ -2,7 +2,7 @@ import { Search, Filter, Star, Plus } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 import BookCard from './BookCard';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 // Define the Book interface
 interface Book {
@@ -17,12 +17,31 @@ interface Book {
 }
 
 const BrowseLibrary = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedGenre, setSelectedGenre] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchInput = searchParams.get('search') ?? '';
+  const selectedGenre = searchParams.get('category') ?? 'all';
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  const updateFilters = (search: string, category: string) => {
+    const params = new URLSearchParams(searchParams);
+
+    if (search) {
+      params.set('search', search);
+    } else {
+      params.delete('search');
+    }
+
+    if (category === 'all') {
+      params.delete('category');
+    } else {
+      params.set('category', category);
+    }
+
+    setSearchParams(params);
+  };
 
   // Fetch books from the backend
   useEffect(() => {
@@ -48,8 +67,8 @@ const BrowseLibrary = () => {
 
   // Filter books based on search term and selected genre
   const filteredBooks = books.filter(book => {
-    const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         book.author.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = book.title.toLowerCase().includes(searchInput.toLowerCase()) ||
+                         book.author.toLowerCase().includes(searchInput.toLowerCase());
     const matchesGenre = selectedGenre === 'all' || book.genre === selectedGenre;
     return matchesSearch && matchesGenre;
   });
@@ -103,8 +122,8 @@ const BrowseLibrary = () => {
         <input
           type="text"
           placeholder="Search books or authors..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          value={searchInput}
+          onChange={(e) => updateFilters(e.target.value, selectedGenre)}
           className="w-full pl-10 pr-4 py-3 bg-gray-100 rounded-xl border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -114,7 +133,7 @@ const BrowseLibrary = () => {
         {genres.map((genre) => (
           <button
             key={genre}
-            onClick={() => setSelectedGenre(genre)}
+            onClick={() => updateFilters(searchInput, genre)}
             className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
               selectedGenre === genre
                 ? 'bg-blue-500 text-white'
@@ -135,7 +154,11 @@ const BrowseLibrary = () => {
       <div className="space-y-3">
         {filteredBooks.map((book) => (
           <div key={book.id} className="relative">
-            <BookCard book={book} variant="discover" onClick={() => navigate(`/books/${book.id}`)} />
+            <BookCard
+              book={book}
+              variant="discover"
+              onClick={() => navigate(`/books/${book.id}?${searchParams.toString()}`)}
+            />
             {book.status === 'want-to-read' ? (
               <button
                 className="absolute top-4 right-4 bg-green-500 text-white p-2 rounded-full hover:bg-green-600 transition-colors shadow-lg"
