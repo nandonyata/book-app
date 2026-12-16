@@ -1,3 +1,5 @@
+from this import s
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from datetime import datetime
@@ -60,7 +62,18 @@ def get_books():
         response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
         return response
 
-    return jsonify(books)
+    search = request.args.get('search')
+    findBook = books
+
+    if search:
+        findBook = []
+        for book in books:
+            q = search.lower()
+            exists = q in book["title"].lower() or q in book["author"].lower()
+            if exists:
+                findBook.append(book)
+
+    return jsonify(findBook)
 
 @app.route('/api/books', methods=['POST'])
 def add_book():
