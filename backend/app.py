@@ -63,6 +63,7 @@ def get_books():
         return response
 
     search = request.args.get('search')
+    category = request.args.get('category')
     findBook = books
 
     if search:
@@ -70,6 +71,14 @@ def get_books():
         for book in books:
             q = search.lower()
             exists = q in book["title"].lower() or q in book["author"].lower()
+            if exists:
+                findBook.append(book)
+
+    if category:
+        for book in findBook:
+            if category:
+                category = category.lower()
+            exists = category in book["genre"].lower()
             if exists:
                 findBook.append(book)
 
