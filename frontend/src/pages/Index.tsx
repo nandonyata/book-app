@@ -1,15 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Book, Search, User, TrendingUp, Plus, Library } from 'lucide-react';
 import BookCard from '../components/BookCard';
 import ProgressCard from '../components/ProgressCard';
 import BottomNav from '../components/BottomNav';
 import HeaderNav from '../components/HeaderNav';
 import BrowseLibrary from '../components/BrowseLibrary';
-import { books, currentlyReading, readingStats } from '../data/dummyData';
+// import { books, currentlyReading, readingStats } from '../data/dummyData';
+import { currentlyReading, readingStats } from '../data/dummyData';
+import { getBooks } from '@/services/api';
+import type { BookData } from '@/services/types';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
+  const [books, setBooks] = useState<BookData[]>([]);
+
+  useEffect(() => {
+    async function loadBooks() {
+      try {
+        const response = await getBooks({ search: '', category: '' });
+        setBooks(response.data);
+      } catch (error) {
+        console.error('Failed to load books:', error);
+      }
+    }
+
+    void loadBooks();
+  }, []);
 
   const renderContent = () => {
     switch (activeTab) {
@@ -47,7 +64,7 @@ const Index = () => {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-gray-800">My Library</h2>
-                  <button 
+                  <button
                     onClick={() => setLibraryView('browse')}
                     className="bg-blue-500 text-white p-2 rounded-full hover:bg-blue-600 transition-colors"
                   >
@@ -105,7 +122,7 @@ const Index = () => {
               <h2 className="text-xl font-bold text-gray-800">Book Lover</h2>
               <p className="text-gray-600">Reading enthusiast since 2020</p>
             </div>
-            
+
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-xl">
                 <div className="text-2xl font-bold text-blue-600">{readingStats.totalBooks}</div>
@@ -158,7 +175,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
       <HeaderNav activeTab={activeTab} />
-      
+
       <main className="px-4 py-6 pb-20">
         {renderContent()}
       </main>

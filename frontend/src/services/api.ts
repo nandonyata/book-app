@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { BookData, GetBooksQuery } from './types';
 
 // Get API configuration from environment variables
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:5001';
@@ -58,4 +59,13 @@ api.interceptors.response.use(
   }
 );
 
-export default api; 
+export default api;
+
+export function getBooks(input: GetBooksQuery) {
+    return api.get<BookData[]>("/api/books", {
+        params: {
+            search: input.search,
+            category: input.category,
+        },
+    });
+}
