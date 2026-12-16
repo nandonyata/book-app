@@ -65,7 +65,7 @@ def get_books():
     search = request.args.get('search', '').strip().lower()
     category = request.args.get('category', '').strip().lower()
 
-    findBook = books
+    findBook = list(books)
 
     if search:
         findBook = [
