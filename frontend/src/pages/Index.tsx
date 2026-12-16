@@ -1,15 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Book, Search, User, TrendingUp, Plus, Library } from 'lucide-react';
 import BookCard from '../components/BookCard';
 import ProgressCard from '../components/ProgressCard';
 import BottomNav from '../components/BottomNav';
 import HeaderNav from '../components/HeaderNav';
 import BrowseLibrary from '../components/BrowseLibrary';
-import { books, currentlyReading, readingStats } from '../data/dummyData';
+// import { books, currentlyReading, readingStats } from '../data/dummyData';
+import { currentlyReading, readingStats } from '../data/dummyData';
+import { getBooks } from '@/services/api';
+import type { BookData } from '@/services/types';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const Index = () => {
-  const [activeTab, setActiveTab] = useState('home');
-  const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
+  // const [activeTab, setActiveTab] = useState('home');
+  // const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') ?? 'home';
+  const libraryView = searchParams.get('view') ?? 'my-books';
+  const [books, setBooks] = useState<BookData[]>([]);
+  const navigate = useNavigate();
+  const [searchInput, setSearchInput] = useState<string>("");
+
+  const setActiveTab = (tab: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', tab);
+    setSearchParams(params);
+  };
+
+  const setLibraryView = (view: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', 'library');
+    params.set('view', view);
+    setSearchParams(params);
+  };
+
+  useEffect(() => {
+    async function loadBooks() {
+      try {
+        const response = await getBooks({ search: searchInput, category: '' });
+        setBooks(response.data);
+      } catch (error) {
+        console.error('Failed to load books:', error);
+      }
+    }
+
+    void loadBooks();
+  }, [searchInput]);
 
   const renderContent = () => {
     switch (activeTab) {
@@ -47,7 +83,7 @@ const Index = () => {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-gray-800">My Library</h2>
-                  <button 
+                  <button
                     onClick={() => setLibraryView('browse')}
                     className="bg-blue-500 text-white p-2 rounded-full hover:bg-blue-600 transition-colors"
                   >
@@ -56,7 +92,12 @@ const Index = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {books.slice(0, 6).map((book) => (
-                    <BookCard key={book.id} book={book} variant="library" />
+                      <BookCard
+                          key={book.id}
+                          book={book}
+                          variant="library"
+                          onClick={() => navigate(`/books/${book.id}`)}
+                      />
                   ))}
                 </div>
               </div>
@@ -74,13 +115,30 @@ const Index = () => {
                 type="text"
                 placeholder="Search books..."
                 className="w-full pl-10 pr-4 py-3 bg-gray-100 rounded-xl border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => setSearchInput(e.target.value) }
               />
             </div>
             <h2 className="text-xl font-bold text-gray-800">Trending Now</h2>
             <div className="space-y-3">
-              {books.slice(3, 8).map((book) => (
-                <BookCard key={book.id} book={book} variant="discover" />
-              ))}
+              { searchInput ? books.map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  variant="discover"
+                  onClick={() => navigate(`/books/${book.id}`)}
+                />
+              )) : books.slice(3, 8).map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  variant="discover"
+                  onClick={() => navigate(`/books/${book.id}`)}
+                />
+              ))
+              }
+              {/*{books.slice(3, 8).map((book) => (
+                <BookCard key={book.id} book={book} variant="discover" onClick={() => navigate(`/books/${book.id}`)} />
+              ))}*/}
             </div>
           </div>
         );
@@ -105,7 +163,7 @@ const Index = () => {
               <h2 className="text-xl font-bold text-gray-800">Book Lover</h2>
               <p className="text-gray-600">Reading enthusiast since 2020</p>
             </div>
-            
+
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-xl">
                 <div className="text-2xl font-bold text-blue-600">{readingStats.totalBooks}</div>
@@ -146,7 +204,7 @@ const Index = () => {
               <h3 className="text-lg font-semibold text-gray-800 mb-3">Recommended for You</h3>
               <div className="grid grid-cols-2 gap-3">
                 {books.slice(0, 4).map((book) => (
-                  <BookCard key={book.id} book={book} variant="compact" />
+                  <BookCard key={book.id} book={book} variant="compact" onClick={() => navigate(`/books/${book.id}`)} />
                 ))}
               </div>
             </div>
@@ -158,7 +216,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
       <HeaderNav activeTab={activeTab} />
-      
+
       <main className="px-4 py-6 pb-20">
         {renderContent()}
       </main>
