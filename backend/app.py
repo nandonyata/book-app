@@ -62,25 +62,22 @@ def get_books():
         response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
         return response
 
-    search = request.args.get('search')
-    category = request.args.get('category')
+    search = request.args.get('search', '').strip().lower()
+    category = request.args.get('category', '').strip().lower()
+
     findBook = books
 
     if search:
-        findBook = []
-        for book in books:
-            q = search.lower()
-            exists = q in book["title"].lower() or q in book["author"].lower()
-            if exists:
-                findBook.append(book)
+        findBook = [
+            b for b in findBook
+            if search in b["title"].lower() or search in b["author"].lower()
+        ]
 
     if category:
-        for book in findBook:
-            if category:
-                category = category.lower()
-            exists = category in book["genre"].lower()
-            if exists:
-                findBook.append(book)
+        findBook = [
+            b for b in findBook
+            if category in b["genre"].lower()
+        ]
 
     return jsonify(findBook)
 
