@@ -12,7 +12,7 @@ app = Flask(__name__)
 
 # Get configuration from environment variables
 FLASK_HOST = os.getenv('FLASK_HOST', '0.0.0.0')
-FLASK_PORT = int(os.getenv('FLASK_PORT', 5001))
+FLASK_PORT = int(os.getenv('FLASK_PORT', "5001"))
 FLASK_DEBUG = os.getenv('FLASK_DEBUG', 'False').lower() == 'true'
 CORS_ORIGINS = os.getenv('CORS_ORIGINS', 'http://localhost:8080,http://localhost:5173').split(',')
 DATA_FILE = os.getenv('DATA_FILE', 'books.json')
@@ -22,7 +22,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
 app.secret_key = SECRET_KEY
 
 # Configure CORS with environment variables
-CORS(app, 
+CORS(app,
      origins=CORS_ORIGINS,
      methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
      allow_headers=["Content-Type", "Authorization", "Access-Control-Allow-Credentials"],
@@ -59,7 +59,7 @@ def get_books():
         response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
         response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
         return response
-    
+
     return jsonify(books)
 
 @app.route('/api/books', methods=['POST'])
@@ -88,7 +88,7 @@ def update_book(book_id):
         response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
         response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
         return response
-    
+
     data = request.json
     for book in books:
         if book['id'] == book_id:
@@ -112,8 +112,24 @@ def delete_book(book_id):
             return jsonify(deleted_book)
     return jsonify({'error': 'Book not found'}), 404
 
+
+@app.route('/api/books/<int:book_id>', methods=['GET', 'OPTIONS'])
+def get_book_by_id(book_id):
+    if request.method == 'OPTIONS':
+        # Handle preflight request
+        response = jsonify({})
+        response.headers.add('Access-Control-Allow-Origin', '*')
+        response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+        response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
+        return response
+
+    for book in books:
+        if book['id'] == book_id:
+            return jsonify(book)
+    return jsonify({'error': 'Book not found'}), 404
+
 if __name__ == '__main__':
     print(f"Starting Flask server on http://{FLASK_HOST}:{FLASK_PORT}")
     print("CORS enabled for development")
     print(f"Allowed origins: {CORS_ORIGINS}")
-    app.run(debug=FLASK_DEBUG, port=FLASK_PORT, host=FLASK_HOST) 
+    app.run(debug=FLASK_DEBUG, port=FLASK_PORT, host=FLASK_HOST)
