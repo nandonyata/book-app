@@ -2,6 +2,7 @@ import { Search, Filter, Star, Plus } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 import BookCard from './BookCard';
+import { useNavigate } from 'react-router-dom';
 
 // Define the Book interface
 interface Book {
@@ -21,6 +22,7 @@ const BrowseLibrary = () => {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   // Fetch books from the backend
   useEffect(() => {
@@ -43,7 +45,7 @@ const BrowseLibrary = () => {
 
   // Get unique genres from books
   const genres = ['all', ...new Set(books.map(book => book.genre))];
-  
+
   // Filter books based on search term and selected genre
   const filteredBooks = books.filter(book => {
     const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -59,8 +61,8 @@ const BrowseLibrary = () => {
         status: 'want-to-read'
       });
       // Update local state
-      setBooks(books.map(book => 
-        book.id === bookId 
+      setBooks(books.map(book =>
+        book.id === bookId
           ? { ...book, status: 'want-to-read' }
           : book
       ));
@@ -133,9 +135,9 @@ const BrowseLibrary = () => {
       <div className="space-y-3">
         {filteredBooks.map((book) => (
           <div key={book.id} className="relative">
-            <BookCard book={book} variant="discover" />
+            <BookCard book={book} variant="discover" onClick={() => navigate(`/books/${book.id}`)} />
             {book.status === 'want-to-read' ? (
-              <button 
+              <button
                 className="absolute top-4 right-4 bg-green-500 text-white p-2 rounded-full hover:bg-green-600 transition-colors shadow-lg"
                 onClick={() => handleAddBook(book.id)}
               >
